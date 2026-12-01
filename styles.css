@@ -236,7 +236,16 @@ img { max-width: 100%; display: block; }
 .eyebrow-on-dark { color: rgba(255, 255, 255, .85); font-size: 10px; }
 
 .section h2 { font-size: 28px; font-weight: 900; margin: 0 0 10px; }
-.section-lead { font-size: 15px; color: var(--gray); max-width: 560px; margin: 0; }
+/* Section leads run to the same width as the heading and the cards below
+   them, so body copy lines up with everything around it. text-wrap:
+   pretty keeps the last line from ending on a single orphaned word. */
+.section-lead {
+  font-size: 15px;
+  color: var(--gray);
+  max-width: none;
+  margin: 0;
+  text-wrap: pretty;
+}
 
 .visual-placeholder {
   border: 2px dashed #B9DCE8;
@@ -563,6 +572,10 @@ img { max-width: 100%; display: block; }
   padding: 24px;
   cursor: pointer;
   transition: border-color .15s ease;
+  /* Blurbs differ in length, so lay the card out as a column and let the
+     CTA sit on the baseline across the whole row. */
+  display: flex;
+  flex-direction: column;
 }
 
 .industry-card:hover { border-color: var(--teal); }
@@ -581,6 +594,7 @@ img { max-width: 100%; display: block; }
 
 .industry-card h3 { font-size: 16px; font-weight: 700; margin: 0 0 8px; }
 .industry-card p { font-size: 13.5px; color: var(--gray); margin: 0 0 14px; line-height: 1.5; }
+.industry-card .card-cta { margin-top: auto; }
 .card-cta { font-size: 13px; font-weight: 700; color: var(--teal); }
 
 /* ---------- Accordions ---------- */
@@ -1609,10 +1623,15 @@ body.modal-open { overflow: hidden; }
 /* ---------- Map ---------- */
 
 .agent-map {
+  display: block;
+  width: 100%;
   height: 360px;
   border-radius: var(--radius);
   border: 1px solid var(--border);
   overflow: hidden;
+  /* It is an <iframe> now, so the default inline spacing and frame border
+     have to be cleared explicitly. */
+  background: var(--surface, #f6f7f9);
 }
 
 /* ---------- Agent CTA banner ---------- */

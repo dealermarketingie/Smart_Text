@@ -331,7 +331,6 @@ const PLANS = [
    in this file to every visitor and anyone can read or bypass it. Replace it
    with real auth before trusting it with anything sensitive. */
 
-const ADMIN_PASSWORD = 'DealerMarketing2026'; // change this, or replace with real auth
 
 const SEED_AGENTS = [
   {
@@ -339,12 +338,16 @@ const SEED_AGENTS = [
     name: 'ECA South',
     region: 'United Kingdom',
     type: 'UK Agent',
+    /* codes stay in the data so search still matches "SO", "BH" and so on;
+       they are no longer shown on the card. */
     codes: ['SO', 'PO', 'BH', 'GU', 'RG', 'SP'],
-    lat: 50.9097,
-    lng: -1.4044,
-    blurb: 'Covering Southern England: Southampton, Portsmouth, Bournemouth, Guildford, Reading and Salisbury postcode areas.',
-    email: '',
-    phone: '',
+    lat: 50.7395,
+    lng: -1.7046,
+    address: 'BH23 5ET',
+    mapQuery: 'Effemey Cosby Advertising Ltd, Brearley House, 278 Lymington Road, Highcliffe, Dorset BH23 5ET',
+    blurb: 'Covering Southern England: Southampton, Portsmouth, Bournemouth, Guildford, Reading and Salisbury.',
+    email: 'hello@ecasouth.com',
+    phone: '01425 688565',
   },
   {
     id: 'dealer-marketing',
@@ -352,16 +355,17 @@ const SEED_AGENTS = [
     region: 'Ireland',
     type: 'Irish Agent',
     codes: ['IE'],
-    lat: 53.3498,
-    lng: -6.2603,
+    lat: 53.2771,
+    lng: -6.4486,
+    address: 'D24 F772',
+    mapQuery: "Dealer Marketing, Block 403 Grant's Drive, Greenogue Business Park, Rathcoole, Co Dublin, D24 F772, Ireland",
     blurb: 'Covering all of Ireland, nationwide.',
-    email: 'dealermarketingie@gmail.com',
-    phone: '',
+    email: 'smarttext@dealermarketing.ie',
+    phone: '+353 1 430 1200',
   },
 ];
 
 const AGENT_STORAGE_KEY = 'smarttext_agents_v1';
-const AGENT_SESSION_KEY = 'smarttext_admin_unlocked';
 
 /* The same four steps whatever the industry, because it is the same product.
    Answers "what am I actually buying", which no industry page said before. */
@@ -565,10 +569,6 @@ const CLIENT_LOGOS = [
     quote: 'It’s an extremely effective means of communication which is not available from any other providers',
   },
   {
-    name: 'Jaguar Ireland', logo: 'assets/logos/jaguar.png', alt: 'Jaguar',
-    quote: 'Smart Text has become synonymous with Dealer Marketing and is now included in all our sales related promotions',
-  },
-  {
     name: 'Renault Ireland', logo: 'assets/logos/renault.png', alt: 'Renault',
     quote: 'Smart Text is our main customer contact solution for all dealer sales events & new product launches and has been for several years. Smart Text delivers instant quantifiable leads',
   },
@@ -588,7 +588,7 @@ const CLIENT_LOGOS = [
 const INDUSTRY_SAMPLES = Object.freeze({
   automotive: { name: 'Audi Dealership', desc: 'All-Access Test-Drive Event' },
   healthcare: { name: 'GoodSight Healthcare', desc: 'Appointment Booking' },
-  realestate: { name: 'Apex Property', desc: 'Find Tour Perfect Home' },
+  realestate: { name: 'Apex Property', desc: 'Find Your Perfect Home' },
   retail: { name: 'Wear & Where', desc: 'The Shaping Jeans Back in Stock' },
   travel: { name: 'The Perk Hotel', desc: 'Flash Sale' },
   fitness: { name: 'Titans Gym', desc: 'Renewal Reminder' },
@@ -1059,7 +1059,7 @@ function renderHome() {
         <div class="hero-inner">
           <h1>Turn Customer Data Into <span class="accent">Business Growth</span></h1>
           <p class="hero-sub">Smart Text transforms customer data into personalised, interactive mobile experiences that generate leads, increase bookings and drive measurable business growth. Every message is designed to encourage action and every interaction is tracked.</p>
-          <div class="trust-line">GDPR-friendly customer engagement platform.</div>
+          <div class="trust-line">GDPR-friendly customer retention platform.</div>
           <div class="hero-ctas">
             <button class="btn btn-primary btn-lg" data-action="scrollToDemoForm">Book a Demo</button>
           </div>
@@ -1082,7 +1082,7 @@ function renderHome() {
             <div class="industry-icon">${svgIcon(INDUSTRY_ICONS[d.key], 20)}</div>
             <h3>${esc(d.name)}</h3>
             <p>${esc(d.blurb)}</p>
-            <div class="card-cta">Explore ${esc(d.name)} →</div>
+            <div class="card-cta">Explore ${esc(d.name)}&nbsp;→</div>
           </div>`).join('')}
       </div>
     </section>
@@ -1101,7 +1101,7 @@ function renderHome() {
 
     <section class="section" id="used-by">
       <div class="eyebrow">Trusted Across Industries</div>
-      <h2>Trusted by businesses that value customer engagement.</h2>
+      <h2>Trusted by businesses that value customer retention.</h2>
       <p class="section-lead">From independent businesses to enterprise organisations, Smart Text helps teams build stronger customer relationships and deliver measurable commercial results.</p>
       ${logoCarousel()}
     </section>
@@ -1326,8 +1326,6 @@ function renderHeader() {
           <button class="nav-solutions-trigger" data-action="toggleNav">Solutions <span class="chev">▾</span></button>
           <div id="nav-dropdown-mount"></div>
         </div>
-        <a class="nav-link ${state.page === 'pricing' ? 'nav-link-active' : ''}" href="#pricing-plans">Pricing</a>
-        <button class="nav-link" data-action="scrollToId:used-by">Resources</button>
         <a class="nav-link ${state.page === 'agents' ? 'nav-link-active' : ''}" href="#agents">Find an Agent</a>
       </nav>
     </div>
@@ -1367,7 +1365,6 @@ function renderFooter() {
       <nav class="footer-col">
         <h2 class="footer-heading">menu</h2>
         ${FOOTER_MENU.map((m) => link(m.id, m.label)).join('')}
-        <a class="footer-link" href="#pricing-plans">pricing</a>
         <a class="footer-link" href="#agents">find an agent</a>
         ${link('demo', 'book a demo')}
       </nav>
@@ -1397,11 +1394,7 @@ let agents = loadAgents();
 let agentFilterText = '';
 let agentFilterRegion = 'all';
 let selectedAgentId = null;
-let adminUnlocked = sessionStorage.getItem(AGENT_SESSION_KEY) === '1';
 
-let agentMap = null;
-let markerLayer = null;
-const markerRefs = {};
 
 function loadAgents() {
   try {
@@ -1412,10 +1405,6 @@ function loadAgents() {
     }
   } catch (err) { /* ignore malformed storage */ }
   return SEED_AGENTS.slice();
-}
-
-function persistAgents() {
-  localStorage.setItem(AGENT_STORAGE_KEY, JSON.stringify(agents));
 }
 
 function slugify(str) {
@@ -1460,7 +1449,9 @@ function renderAgents() {
     </section>
 
     <section class="section section-tight">
-      <div id="agent-map" class="agent-map"></div>
+      <iframe id="agent-map" class="agent-map" title="Map of Smart Text agents"
+              loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+              src="${esc(agentMapSrc(null))}"></iframe>
     </section>
 
     <section class="section section-tight">
@@ -1523,75 +1514,33 @@ function renderAgents() {
       </div>
     </section>
 
-    <section class="section" id="agent-portal">
-      <div class="eyebrow">Agent Portal</div>
-      <h2>Manage agents</h2>
-      <p class="section-lead">Backend-manager access only. Not visible or linked from anywhere else on the site.</p>
-      <div id="admin-panel-mount" class="admin-mount"></div>
-    </section>
   </div>`;
 }
 
-/* Leaflet is only needed on this one route, so it is fetched on demand rather
-   than loaded on every page. */
-function ensureLeaflet(cb) {
-  if (typeof L !== 'undefined') { cb(); return; }
-  if (document.getElementById('leaflet-js')) {
-    document.getElementById('leaflet-js').addEventListener('load', cb, { once: true });
-    return;
-  }
-  const css = document.createElement('link');
-  css.rel = 'stylesheet';
-  css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
-  document.head.appendChild(css);
+/* The map is a Google Maps embed rather than a tile library, so a visitor who
+   opens it lands on the agent's real Google listing (hours, reviews, contact)
+   instead of a bare pin. The keyless ?output=embed form needs no API key; if
+   Google ever retires it, swap in the official Embed API and a key here. */
+const AGENT_MAP_DEFAULT = 'United Kingdom and Ireland';
 
-  const js = document.createElement('script');
-  js.id = 'leaflet-js';
-  js.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
-  js.addEventListener('load', cb, { once: true });
-  js.addEventListener('error', () => { /* offline: list still works, map stays empty */ });
-  document.head.appendChild(js);
+function agentMapSrc(agent) {
+  const q = agent ? (agent.mapQuery || agent.address || agent.name) : AGENT_MAP_DEFAULT;
+  const zoom = agent ? 14 : 5;
+  return 'https://maps.google.com/maps?q=' + encodeURIComponent(q) +
+         '&z=' + zoom + '&hl=en&output=embed';
+}
+
+/* Swapping src reloads the iframe, so only do it when the agent changes. */
+function showAgentOnMap(agent) {
+  const frame = document.getElementById('agent-map');
+  if (!frame || !agent) return;
+  const next = agentMapSrc(agent);
+  if (frame.getAttribute('src') !== next) frame.setAttribute('src', next);
 }
 
 function initAgentsPage() {
   renderAgentFilters();
   renderAgentList();
-  renderAdminPanel();
-  ensureLeaflet(initMap);
-}
-
-function initMap() {
-  if (typeof L === 'undefined') return;
-  const el = document.getElementById('agent-map');
-  if (!el) return;
-  /* The container is rebuilt on every render, so drop any previous instance. */
-  if (agentMap) { agentMap.remove(); agentMap = null; }
-  agentMap = L.map(el, { scrollWheelZoom: false }).setView([52.5, -3.5], 5);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-    maxZoom: 18,
-  }).addTo(agentMap);
-  markerLayer = L.layerGroup().addTo(agentMap);
-  renderMarkers();
-}
-
-function renderMarkers() {
-  if (!agentMap || !markerLayer) return;
-  markerLayer.clearLayers();
-  Object.keys(markerRefs).forEach((k) => delete markerRefs[k]);
-
-  const list = filteredAgents();
-  list.forEach((agent) => {
-    const marker = L.marker([agent.lat, agent.lng]).addTo(markerLayer);
-    marker.bindPopup(`<strong>${esc(agent.name)}</strong><br>${esc(agent.type)}<br>${esc(agent.blurb)}`);
-    marker.on('click', () => selectAgent(agent.id, { fromMap: true }));
-    markerRefs[agent.id] = marker;
-  });
-
-  if (list.length) {
-    const bounds = L.latLngBounds(list.map((a) => [a.lat, a.lng]));
-    agentMap.fitBounds(bounds, { padding: [40, 40], maxZoom: 9 });
-  }
 }
 
 function selectAgent(id, opts) {
@@ -1600,11 +1549,10 @@ function selectAgent(id, opts) {
   renderAgentList();
   const agent = agents.find((a) => a.id === id);
   if (!agent) return;
-  if (agentMap && markerRefs[id] && !opts.fromMap) {
-    agentMap.setView([agent.lat, agent.lng], 10);
-    markerRefs[id].openPopup();
-  }
-  if (!opts.fromMap) {
+  showAgentOnMap(agent);
+  const frame = document.getElementById('agent-map');
+  if (frame && opts.scrollToMap) frame.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  if (!opts.scrollToMap) {
     const card = document.getElementById('agent-card-' + id);
     if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
@@ -1640,7 +1588,7 @@ function renderAgentList() {
       <p class="agent-blurb">${esc(agent.blurb)}</p>
       <div class="agent-meta">
         <span class="agent-region">${esc(agent.region)}</span>
-        ${agent.codes.length ? `<span class="agent-codes">Codes: ${agent.codes.map(esc).join(', ')}</span>` : ''}
+        ${agent.address ? `<span class="agent-address">${esc(agent.address)}</span>` : ''}
       </div>
       ${(agent.email || agent.phone) ? `
         <div class="agent-contact">
@@ -1653,7 +1601,6 @@ function renderAgentList() {
 function refreshAgents() {
   renderAgentFilters();
   renderAgentList();
-  renderMarkers();
 }
 
 function scrollToBecomeAgent() {
@@ -1662,190 +1609,6 @@ function scrollToBecomeAgent() {
   el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   const first = el.querySelector('input');
   if (first) setTimeout(() => first.focus(), 400);
-}
-
-/* ---------- Agent admin panel ---------- */
-
-function renderAdminPanel() {
-  const mount = document.getElementById('admin-panel-mount');
-  if (!mount) return;
-
-  if (!adminUnlocked) {
-    mount.innerHTML = `
-      <form class="admin-login" data-action="adminLogin">
-        <label class="field field-inline">
-          <span>Admin password</span>
-          <input type="password" name="password" autocomplete="off" required>
-        </label>
-        <button type="submit" class="btn btn-primary btn-sm">Unlock admin panel</button>
-        <span class="admin-login-error"></span>
-      </form>`;
-    return;
-  }
-
-  mount.innerHTML = `
-    <div class="admin-panel">
-      <div class="admin-panel-header">
-        <div>
-          <div class="admin-panel-title">Manage agents</div>
-          <p class="admin-panel-note">Changes save to this browser only (localStorage). See the note above.</p>
-        </div>
-        <button class="btn btn-outline btn-sm" data-action="adminLogout">Log out</button>
-      </div>
-
-      <div class="admin-agent-rows">
-        ${agents.map((a) => `
-          <div class="admin-agent-row">
-            <div>
-              <b>${esc(a.name)}</b>
-              <span class="admin-agent-row-meta">${esc(a.type)} · ${esc(a.region)} · ${esc(a.codes.join(', '))}</span>
-            </div>
-            <button class="btn btn-outline btn-sm btn-danger" data-action="adminRemoveAgent" data-id="${a.id}">Remove</button>
-          </div>`).join('') || '<p class="admin-panel-note">No agents yet.</p>'}
-      </div>
-
-      <div class="admin-add-form-wrap">
-        <div class="admin-panel-title admin-panel-title-sm">Add a new agent</div>
-        <form class="admin-add-form" data-action="adminAddAgent">
-          <div class="field-row">
-            <label class="field">
-              <span>Agent / company name</span>
-              <input type="text" name="name" required>
-              <span class="field-error"></span>
-            </label>
-            <label class="field">
-              <span>Type / label</span>
-              <input type="text" name="type" placeholder="e.g. UK Agent" required>
-              <span class="field-error"></span>
-            </label>
-          </div>
-          <div class="field-row">
-            <label class="field">
-              <span>Region / country</span>
-              <input type="text" name="region" placeholder="e.g. United Kingdom" required>
-              <span class="field-error"></span>
-            </label>
-            <label class="field">
-              <span>Location codes (comma separated)</span>
-              <input type="text" name="codes" placeholder="e.g. SO, PO, BH">
-              <span class="field-error"></span>
-            </label>
-          </div>
-          <div class="field-row">
-            <label class="field">
-              <span>Latitude</span>
-              <input type="text" name="lat" placeholder="e.g. 50.9097" required>
-              <span class="field-error"></span>
-            </label>
-            <label class="field">
-              <span>Longitude</span>
-              <input type="text" name="lng" placeholder="e.g. -1.4044" required>
-              <span class="field-error"></span>
-            </label>
-          </div>
-          <p class="admin-panel-hint">Tip: find coordinates by right-clicking a location on Google Maps and copying the numbers shown, or use latlong.net.</p>
-          <label class="field">
-            <span>Short description</span>
-            <input type="text" name="blurb" placeholder="What area/market do they cover?">
-            <span class="field-error"></span>
-          </label>
-          <div class="field-row">
-            <label class="field">
-              <span>Contact email (optional)</span>
-              <input type="email" name="email">
-              <span class="field-error"></span>
-            </label>
-            <label class="field">
-              <span>Contact phone (optional)</span>
-              <input type="text" name="phone">
-              <span class="field-error"></span>
-            </label>
-          </div>
-          <button type="submit" class="btn btn-primary btn-sm">Add agent</button>
-        </form>
-      </div>
-
-      <button class="btn btn-outline btn-sm" data-action="adminReset">Reset to default agents</button>
-    </div>`;
-}
-
-function validateAdminAddForm(form) {
-  let valid = true;
-  form.querySelectorAll('.field-error').forEach((el) => { el.textContent = ''; });
-  form.querySelectorAll('.field.has-error').forEach((el) => el.classList.remove('has-error'));
-
-  form.querySelectorAll('input[required]').forEach((input) => {
-    const field = input.closest('.field');
-    const errorEl = field.querySelector('.field-error');
-    let message = '';
-    if (!input.value.trim()) {
-      message = 'This field is required.';
-    } else if ((input.name === 'lat' || input.name === 'lng') && isNaN(parseFloat(input.value))) {
-      message = 'Enter a valid number.';
-    } else if (input.type === 'email' && input.value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.value)) {
-      message = 'Enter a valid email address.';
-    }
-    if (message) {
-      valid = false;
-      field.classList.add('has-error');
-      errorEl.textContent = message;
-    }
-  });
-  return valid;
-}
-
-function handleAdminAddAgent(form) {
-  if (!validateAdminAddForm(form)) return;
-  const data = new FormData(form);
-  const name = data.get('name').trim();
-  agents.push({
-    id: slugify(name) + '-' + Math.random().toString(36).slice(2, 6),
-    name,
-    type: data.get('type').trim(),
-    region: data.get('region').trim(),
-    codes: (data.get('codes') || '').split(',').map((c) => c.trim()).filter(Boolean),
-    lat: parseFloat(data.get('lat')),
-    lng: parseFloat(data.get('lng')),
-    blurb: (data.get('blurb') || '').trim(),
-    email: (data.get('email') || '').trim(),
-    phone: (data.get('phone') || '').trim(),
-  });
-  persistAgents();
-  renderAdminPanel();
-  refreshAgents();
-}
-
-function handleAdminRemoveAgent(id) {
-  agents = agents.filter((a) => a.id !== id);
-  persistAgents();
-  renderAdminPanel();
-  refreshAgents();
-}
-
-function handleAdminReset() {
-  agents = SEED_AGENTS.slice();
-  localStorage.removeItem(AGENT_STORAGE_KEY);
-  renderAdminPanel();
-  refreshAgents();
-}
-
-function handleAdminLogin(form) {
-  const input = form.querySelector('input[name="password"]');
-  const errorEl = form.querySelector('.admin-login-error');
-  if (input.value === ADMIN_PASSWORD) {
-    adminUnlocked = true;
-    sessionStorage.setItem(AGENT_SESSION_KEY, '1');
-    errorEl.textContent = '';
-    renderAdminPanel();
-  } else {
-    errorEl.textContent = 'Incorrect password.';
-  }
-}
-
-function handleAdminLogout() {
-  adminUnlocked = false;
-  sessionStorage.removeItem(AGENT_SESSION_KEY);
-  renderAdminPanel();
 }
 
 function renderNavDropdown() {
@@ -2017,7 +1780,7 @@ function initLogoCarousel() {
 
 const ACTIONS = {
   goHome, toggleNav, scrollToDemoForm, closeDemoModal,
-  scrollToBecomeAgent, adminLogout: handleAdminLogout,
+  scrollToBecomeAgent,
   acceptCookies, declineCookies, resetCookieChoice,
 };
 
@@ -2057,17 +1820,9 @@ function handleClick(e) {
   if (name === 'scrollToId') { scrollToId(arg); return; }
   if (name === 'openDemoModal') { openDemoModal(arg); return; }
 
-  /* Agents page actions. These act on the agent list/admin panel directly
-     rather than through setState, so the map isn't torn down and rebuilt. */
-  if (name === 'viewOnMap') { selectAgent(target.getAttribute('data-id')); return; }
-  if (name === 'adminRemoveAgent') {
-    if (confirm('Remove this agent?')) handleAdminRemoveAgent(target.getAttribute('data-id'));
-    return;
-  }
-  if (name === 'adminReset') {
-    if (confirm('Reset agents to the built-in defaults? This clears any local changes.')) handleAdminReset();
-    return;
-  }
+  /* Agents page actions act on the agent list directly rather than through
+     setState, so the map iframe isn't torn down and reloaded. */
+  if (name === 'viewOnMap') { selectAgent(target.getAttribute('data-id'), { scrollToMap: true }); return; }
 
   if (ACTIONS[name]) ACTIONS[name]();
 }
@@ -2227,14 +1982,6 @@ async function submitSampleRequest(form, notice) {
 }
 
 async function handleSubmit(e) {
-  /* Agents page forms first — the admin ones aren't lead forms and must not
-     land on the #thank-you conversion URL. */
-  const loginForm = e.target.closest('form[data-action="adminLogin"]');
-  if (loginForm) { e.preventDefault(); handleAdminLogin(loginForm); return; }
-
-  const addForm = e.target.closest('form[data-action="adminAddAgent"]');
-  if (addForm) { e.preventDefault(); handleAdminAddAgent(addForm); return; }
-
   const form = e.target.closest('form[data-action="submitDemoForm"], form[data-action="submitAgentApplication"]');
   if (!form) return;
   e.preventDefault();
@@ -2269,13 +2016,12 @@ async function handleSubmit(e) {
 
 document.addEventListener('click', handleClick);
 document.addEventListener('submit', handleSubmit);
-/* Agent search filters the list and markers without a full re-render, so the
-   input keeps focus as you type. */
+/* Agent search filters the list without a full re-render, so the input keeps
+   focus as you type. The map only moves when an agent is chosen. */
 document.addEventListener('input', (e) => {
   if (e.target.id !== 'agent-search') return;
   agentFilterText = e.target.value;
   renderAgentList();
-  renderMarkers();
 });
 document.addEventListener('click', (e) => {
   if (!state.navOpen) return;
@@ -2306,9 +2052,10 @@ function applyHash() {
     return;
   }
 
+  /* Pricing is hidden for now: the route falls back to the homepage rather
+     than rendering the page. Restore this block to bring it back. */
   if (hash === 'pricing-plans') {
-    setState({ page: 'pricing' });
-    window.scrollTo({ top: 0 });
+    goHome();
     return;
   }
 

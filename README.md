@@ -63,13 +63,16 @@ Then open http://localhost:8000.
 
 ## Notes
 
-- Leaflet, used by the agent map, is fetched from a CDN on demand when the
-  `#agents` route renders, so it does not load on any other page.
-- Agent edits made in the admin panel are saved to that browser's
-  localStorage only. There is no shared backend — to change what every
-  visitor sees, edit `SEED_AGENTS` and redeploy.
-- The Agent Portal password is a soft client-side gate. It ships in `app.js`
-  to every visitor and is not real security.
+- The agent map is a Google Maps embed (`maps.google.com/maps?...&output=embed`),
+  which needs no API key. Choosing an agent swaps the iframe's `src`, so the
+  visitor lands on that agent's real Google listing. If Google retires the
+  keyless form, switch to the official Embed API and add a key in
+  `agentMapSrc()`.
+- There is no agent admin panel. To change what visitors see, edit
+  `SEED_AGENTS` and redeploy.
+- Pricing is hidden: the nav and footer links are removed and the
+  `#pricing-plans` route falls back to the homepage. `renderPricing()` and
+  `PLANS` are left in place so it can be restored.
 - Use case and banner images are hotlinked from Unsplash rather than committed
   to the repo.
 - The Book a Demo enquiry form posts to `api/contact.php` for SMTP delivery.
